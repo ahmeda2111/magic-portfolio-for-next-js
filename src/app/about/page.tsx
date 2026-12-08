@@ -18,6 +18,7 @@ import styles from "@/components/about/about.module.scss";
 import { person, about, social } from "@/app/resources/content";
 import React from "react";
 import { Meta, Schema } from "@/once-ui/modules";
+import { DownloadCvSection } from "@/components/about/DownloadCvSection";
 
 export async function generateMetadata() {
   return Meta.generate({
@@ -54,7 +55,8 @@ export default function About() {
   ];
 
   return (
-    <Column maxWidth="m">
+    <>
+      <Column maxWidth="m">
       <Schema
         as="webPage"
         baseURL={baseURL}
@@ -194,6 +196,8 @@ export default function About() {
                 )}
               </Flex>
             )}
+
+            <DownloadCvSection />
           </Column>
 
           {about.intro.display && (
@@ -355,51 +359,51 @@ export default function About() {
               >
                 {about.technical.title}
               </Heading>
-<Column fillWidth gap="16">
-  {about.technical.skills.map((category, index) => (
-    <Column
-      key={`${category.title}-${index}`}
-      fillWidth
-      gap="16"
-      padding="24"
-      radius="xl"
-      border="neutral-medium"
-      background="surface"
-    >
-      <Row fillWidth vertical="center" gap="12">
-        <Heading
-          as="h3"
-          variant="heading-strong-l"
-        >
-          {category.title}
-        </Heading>
-      </Row>
+              <Column fillWidth gap="16">
+                {about.technical.skills.map((category, index) => (
+                  <Column
+                    key={`${category.title}-${index}`}
+                    fillWidth
+                    gap="16"
+                    padding="24"
+                    radius="xl"
+                    border="neutral-medium"
+                    background="surface"
+                  >
+                    <Row fillWidth vertical="center" gap="12">
+                      <Heading
+                        as="h3"
+                        variant="heading-strong-l"
+                      >
+                        {category.title}
+                      </Heading>
+                    </Row>
 
-      <Flex fillWidth gap="12" wrap>
-        {category.skills.map((skill) => (
-          <Flex
-            key={skill}
-            padding="12"
-            radius="m"
-            border="neutral-medium"
-            background="surface"
-            align="center"
-            horizontal="center"
-          >
-            <Text variant="body-strong-m">
-              {skill}
-            </Text>
-          </Flex>
-        ))}
-      </Flex>
-    </Column>
-  ))}
-</Column>
-
+                    <Flex fillWidth gap="12" wrap>
+                      {category.skills.map((skill) => (
+                        <Flex
+                          key={skill}
+                          padding="12"
+                          radius="m"
+                          border="neutral-medium"
+                          background="surface"
+                          align="center"
+                          horizontal="center"
+                        >
+                          <Text variant="body-strong-m">
+                            {skill}
+                          </Text>
+                        </Flex>
+                      ))}
+                    </Flex>
+                  </Column>
+                ))}
+              </Column>
             </>
           )}
         </Column>
       </Flex>
     </Column>
+    </>
   );
 }

@@ -15,11 +15,11 @@ const person = {
 
 const newsletter = {
   display: true,
-  title: <>Subscribe to {person.firstName}&apos;s Newsletter</>,
+  title: "Get in Touch",
   description: (
     <>
-      I occasionally write about software development, technology, and the
-      process of building practical web and mobile applications.
+      Have a project in mind or just want to say hello? Fill out the form and
+      I&apos;ll get back to you as soon as possible.
     </>
   ),
 };
