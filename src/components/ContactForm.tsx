@@ -1,26 +1,20 @@
 "use client";
 
-import { Button, Column, Flex, Heading, Input, Text, Background, Textarea } from "@/once-ui/components";
+import { Button, Column, Flex, Heading, Text, Background } from "@/once-ui/components";
 import { opacity, SpacingToken } from "@/once-ui/types";
-import { useState } from "react";
 import { mailchimp } from "@/app/resources";
 
-interface ContactFormData {
-  email: string;
-  subject: string;
-  message: string;
-}
+/** ===== CONFIG — easy to change ===== */
+const CONTACT_EMAIL = "ahmedashrafa2028@gmail.com";
+const CONTACT_PHONE = "+201234567890"; // <-- change to your phone
+const EMAIL_SUBJECT = "Portfolio Inquiry";
+const EMAIL_BODY = `Hi Ahmed,
 
-interface ContactFormErrors {
-  email: string;
-  subject: string;
-  message: string;
-}
+I came across your portfolio and would like to get in touch.
 
-interface ContactFormState {
-  status: "idle" | "loading" | "success" | "error";
-  errorMessage: string;
-}
+Best regards,
+`;
+/** ==================================== */
 
 export const ContactForm = ({
   title,
@@ -29,133 +23,8 @@ export const ContactForm = ({
   title: string | JSX.Element;
   description: string | JSX.Element;
 }) => {
-  const [formData, setFormData] = useState<ContactFormData>({
-    email: "",
-    subject: "",
-    message: "",
-  });
-
-  const [errors, setErrors] = useState<ContactFormErrors>({
-    email: "",
-    subject: "",
-    message: "",
-  });
-
-  const [touched, setTouched] = useState<Record<string, boolean>>({
-    email: false,
-    subject: false,
-    message: false,
-  });
-
-  const [state, setState] = useState<ContactFormState>({
-    status: "idle",
-    errorMessage: "",
-  });
-
-  const validateEmail = (email: string): boolean => {
-    if (email === "") return false;
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailPattern.test(email);
-  };
-
-  const validateSubject = (subject: string): boolean => {
-    return subject.trim().length >= 3;
-  };
-
-  const validateMessage = (message: string): boolean => {
-    return message.trim().length >= 10;
-  };
-
-  const handleChange = (field: keyof ContactFormData, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-
-    if (touched[field]) {
-      let error = "";
-      switch (field) {
-        case "email":
-          error = validateEmail(value) ? "" : "Please enter a valid email address.";
-          break;
-        case "subject":
-          error = validateSubject(value) ? "" : "Subject must be at least 3 characters.";
-          break;
-        case "message":
-          error = validateMessage(value) ? "" : "Message must be at least 10 characters.";
-          break;
-      }
-      setErrors((prev) => ({ ...prev, [field]: error }));
-    }
-  };
-
-  const handleBlur = (field: keyof ContactFormData) => {
-    setTouched((prev) => ({ ...prev, [field]: true }));
-    let error = "";
-    switch (field) {
-      case "email":
-        error = validateEmail(formData.email) ? "" : "Please enter a valid email address.";
-        break;
-      case "subject":
-        error = validateSubject(formData.subject) ? "" : "Subject must be at least 3 characters.";
-        break;
-      case "message":
-        error = validateMessage(formData.message) ? "" : "Message must be at least 10 characters.";
-        break;
-    }
-    setErrors((prev) => ({ ...prev, [field]: error }));
-  };
-
-  const validateForm = (): boolean => {
-    const newErrors: ContactFormErrors = {
-      email: validateEmail(formData.email) ? "" : "Please enter a valid email address.",
-      subject: validateSubject(formData.subject) ? "" : "Subject must be at least 3 characters.",
-      message: validateMessage(formData.message) ? "" : "Message must be at least 10 characters.",
-    };
-    setErrors(newErrors);
-    setTouched({ email: true, subject: true, message: true });
-    return !Object.values(newErrors).some((e) => e !== "");
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validateForm()) return;
-
-    setState({ status: "loading", errorMessage: "" });
-
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to send message. Please try again.");
-      }
-
-      setState({ status: "success", errorMessage: "" });
-      setFormData({ email: "", subject: "", message: "" });
-      setTouched({ email: false, subject: false, message: false });
-    } catch (err) {
-      setState({
-        status: "error",
-        errorMessage: err instanceof Error ? err.message : "Something went wrong. Please try again.",
-      });
-    }
-  };
-
-  const handleReset = () => {
-    setState({ status: "idle", errorMessage: "" });
-    setFormData({ email: "", subject: "", message: "" });
-    setTouched({ email: false, subject: false, message: false });
-    setErrors({ email: "", subject: "", message: "" });
-  };
-
-  const handleBackToForm = () => {
-    setState({ status: "idle", errorMessage: "" });
-    // Keep form data on error so user can retry; only clear on success
-  };
+  const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(EMAIL_SUBJECT)}&body=${encodeURIComponent(EMAIL_BODY)}`;
+  const telHref = `tel:${CONTACT_PHONE}`;
 
   return (
     <Column
@@ -226,129 +95,50 @@ export const ContactForm = ({
         {description}
       </Text>
 
-      {state.status === "success" && (
-        <Flex
-          fillWidth
-          vertical="center"
-          horizontal="center"
-          gap="m"
-          padding="l"
-          radius="m"
-          background="success-weak"
-          border="success-weak"
-          style={{ position: "relative" }}
-          direction="column"
-        >
-          <Text variant="heading-default-m" onBackground="success-strong" style={{ textAlign: "center" }}>
-            Thank you! Your message has been sent successfully.
-          </Text>
-          <Button
-            variant="secondary"
-            size="m"
-            onClick={handleBackToForm}
-            style={{ marginTop: "8px" }}
-          >
-            ← Back to form
-          </Button>
-        </Flex>
-      )}
+      <Flex gap="m" wrap vertical="center" horizontal="center" style={{ width: "100%" }}>
+        {/* Email button */}
+        <Button
+          variant="primary"
+          size="l"
+          prefixIcon="mail"
+          label="Send Email"
+          as="a"
+          href={gmailHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ minWidth: "200px" }}
+        />
 
-      {state.status === "error" && (
-        <Flex
-          fillWidth
-          vertical="center"
-          horizontal="center"
-          gap="m"
-          padding="l"
-          radius="m"
-          background="danger-weak"
-          border="danger-weak"
-          style={{ position: "relative" }}
-          direction="column"
-        >
-          <Text variant="heading-default-m" onBackground="danger-strong" style={{ textAlign: "center" }}>
-            {state.errorMessage}
-          </Text>
-          <Button
-            variant="secondary"
-            size="m"
-            onClick={handleBackToForm}
-            style={{ marginTop: "8px" }}
-          >
-            ← Back to form
-          </Button>
-        </Flex>
-      )}
+        {/* Call button */}
+        <Button
+          variant="secondary"
+          size="l"
+          prefixIcon="phone"
+          label="Get a Call"
+          as="a"
+          href={telHref}
+          style={{ minWidth: "200px" }}
+        />
+      </Flex>
 
-      {(state.status === "idle" || state.status === "loading") && (
-        <form onSubmit={handleSubmit} style={{ width: "100%", maxWidth: "520px", marginInline: "auto" }}>
-          <Flex
-            id="contact-form-fields"
-            fillWidth
-            mobileDirection="column"
-            gap="m"
-            direction="column"
-            horizontal="center"
-            style={{ width: "100%" }}
-          >
-            <Input
-              labelAsPlaceholder
-              id="contact-email"
-              name="email"
-              type="email"
-              label="Email"
-              required
-              value={formData.email}
-              onChange={(e) => handleChange("email", e.target.value)}
-              onBlur={() => handleBlur("email")}
-              errorMessage={touched.email ? errors.email : undefined}
-              disabled={state.status === "loading"}
-              style={{ width: "100%" }}
-            />
-            <Flex gap="m" mobileDirection="column" style={{ width: "100%" }}>
-              <Input
-                labelAsPlaceholder
-                id="contact-subject"
-                name="subject"
-                type="text"
-                label="Subject"
-                required
-                value={formData.subject}
-                onChange={(e) => handleChange("subject", e.target.value)}
-                onBlur={() => handleBlur("subject")}
-                errorMessage={touched.subject ? errors.subject : undefined}
-                disabled={state.status === "loading"}
-                style={{ flex: 1, width: "100%" }}
-              />
-            </Flex>
-            <Textarea
-              labelAsPlaceholder
-              id="contact-message"
-              name="message"
-              label="Message"
-              required
-              rows={5}
-              value={formData.message}
-              onChange={(e) => handleChange("message", e.target.value)}
-              onBlur={() => handleBlur("message")}
-              errorMessage={touched.message ? errors.message : undefined}
-              disabled={state.status === "loading"}
-              style={{ width: "100%" }}
-            />
-            <Flex height="48" vertical="center" horizontal="center" style={{ width: "100%", maxWidth: "320px", marginInline: "auto" }}>
-              <Button
-                id="contact-submit"
-                type="submit"
-                size="m"
-                fillWidth
-                disabled={state.status === "loading"}
-              >
-                {state.status === "loading" ? "Sending..." : "Send Message"}
-              </Button>
-            </Flex>
-          </Flex>
-        </form>
-      )}
+      <Text
+        variant="label-default-s"
+        onBackground="neutral-weak"
+        style={{
+          marginTop: "16px",
+          textAlign: "center",
+          maxWidth: "400px",
+        }}
+      >
+        Or reach out directly:{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "inherit", textDecoration: "underline" }}>
+          {CONTACT_EMAIL}
+        </a>
+        {" | "}
+        <a href={telHref} style={{ color: "inherit", textDecoration: "underline" }}>
+          {CONTACT_PHONE}
+        </a>
+      </Text>
     </Column>
   );
 };
