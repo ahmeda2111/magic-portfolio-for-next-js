@@ -6,7 +6,7 @@ import { mailchimp } from "@/app/resources";
 
 /** ===== CONFIG — easy to change ===== */
 const CONTACT_EMAIL = "ahmedashrafa2028@gmail.com";
-const CONTACT_PHONE = "+201234567890"; // <-- change to your phone
+const CONTACT_PHONE = "+201008461899";
 const EMAIL_SUBJECT = "Portfolio Inquiry";
 const EMAIL_BODY = `Hi Ahmed,
 
